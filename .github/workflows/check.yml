@@ -1,0 +1,74 @@
+# Plays the computer-vs-computer games of balance:check on 20 machines and merges the results into one table.
+# Started by hand only. It needs no secrets and can only read this repository.
+name: balance-check
+run-name: balance-check (scale ${{ inputs.scale }}, seed ${{ inputs.seed }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: Multiplies the number of games (1 = the full check)
+        default: '1'
+      seed:
+        description: First random seed
+        default: '1'
+      only:
+        description: Metrics to measure, separated by commas
+        default: card,deck,first,seat,draw,cycle
+
+permissions:
+  contents: read
+
+# One run at a time, so that this repository never uses more than 20 machines
+concurrency:
+  group: balance
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/balance/check.ts --shard "$SHARD" --dir shards --scale "$SCALE" --seed "$SEED" --only "$ONLY"
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          SCALE: ${{ inputs.scale }}
+          SEED: ${{ inputs.seed }}
+          ONLY: ${{ inputs.only }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shards
+          if-no-files-found: error
+          retention-days: 7
+
+  merge:
+    needs: play
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      # The command also exits with 1 when a metric is out of range. That is a result, not a failure, so only a missing result fails the job
+      - run: node scripts/balance/check.ts --merge --dir shards --out result/check.md --json result/check.json || test -s result/check.json
+      - run: cat result/check.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result
+          path: result
+          if-no-files-found: error
