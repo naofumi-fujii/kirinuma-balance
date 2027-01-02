@@ -1,0 +1,1 @@
+{"script":"scripts/balance/saver.ts","args":["--deck","brute2","--extra","","--level","normal","--games","800","--seed","20001","--rows","cpu.SAVED_MORE=0:cpu.SAVED_MORE=0,now:cpu.SAVED_MORE=0,cpu.SAVE_LOW=1:cpu.SAVED_MORE=0,cpu.SAVE_LOW=0:cpu.SAVED_MORE=0","--out",".balance/to-1/saver-brute2.md"],"dirs":[".balance/to-1/"]}
