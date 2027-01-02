@@ -1,0 +1,1 @@
+{"script":"scripts/balance/plays.ts","args":["--rows","heavy:plain,lockout+heavy:plain,lockout+heavy:lockout+heavy","--level","normal,deep","--games","200","--out",".balance/to-1/plays-wall.md"],"dirs":[".balance/to-1/"]}
