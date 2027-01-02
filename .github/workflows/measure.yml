@@ -1,0 +1,32 @@
+# Plays one measurement (run.json) on one machine. Started by pushing a temporary branch. It needs no secrets and can only read this repository.
+name: measure
+
+on:
+  push:
+    branches: ['run/**']
+
+permissions:
+  contents: read
+
+# SLOT is a number. One run at a time in each slot, so that this repository never uses more than 20 machines (4 slots here and 16 machines in the split workflow)
+concurrency:
+  group: balance-one-3
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node run.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result
+          path: result
+          if-no-files-found: error
+          retention-days: 7

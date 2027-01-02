@@ -1,0 +1,1 @@
+{"script":"scripts/balance/saver.ts","args":["--extra","","--level","fair","--games","800","--seed","10001","--rows","now:now,cpu.SAVED_MORE=2:now","--out",".balance/to-1/saver-fair2.md"],"dirs":[".balance/to-1/"]}
